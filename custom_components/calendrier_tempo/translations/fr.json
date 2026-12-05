@@ -14,6 +14,19 @@
       "single_instance_allowed": "Calendrier Tempo EDF est déjà configuré."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options du calendrier",
+        "data": {
+          "jours_bleus": "Afficher aussi les jours bleus"
+        },
+        "data_description": {
+          "jours_bleus": "Désactivée par défaut. Une fois activée, le calendrier crée aussi un événement pour chaque jour bleu, officiel ou prévu, et les déclencheurs de calendrier de vos automatisations réagiront alors aussi les jours bleus."
+        }
+      }
+    }
+  },
   "entity": {
     "sensor": {
       "couleur_aujourd_hui": {

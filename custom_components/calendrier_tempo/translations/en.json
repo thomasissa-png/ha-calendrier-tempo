@@ -14,6 +14,19 @@
       "single_instance_allowed": "Calendrier Tempo EDF is already configured."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Calendar options",
+        "data": {
+          "jours_bleus": "Also show blue days"
+        },
+        "data_description": {
+          "jours_bleus": "Off by default. When enabled, the calendar also creates an event for every blue day, official or forecast, and the calendar triggers of your automations will then also fire on blue days."
+        }
+      }
+    }
+  },
   "entity": {
     "sensor": {
       "couleur_aujourd_hui": {

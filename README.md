@@ -76,6 +76,7 @@ Les capteurs J+6 à J+15 sont créés mais désactivés : tout l'horizon est dé
 - `Jour rouge prévu (probabilité 62 %)`, `Jour blanc prévu (probabilité 40 %)` : prévision. La description précise l'échéance (J+N), la fiabilité, les trois probabilités et la température moyenne prévue.
 - `Jour blanc ou rouge ? (50 %)` : prévision hésitante, quand un jour rouge est possible et que la deuxième couleur la plus probable est à moins de 30 points de la couleur prévue (et au-dessus de 15 %), comme sur calendrier-tempo.fr. Entre blanc et bleu, la couleur la plus probable est donnée seule, avec son pourcentage. La description donne les deux probabilités.
 - Les jours bleus, couleur par défaut d'environ 300 jours par an, ne créent pas d'événement. Le calendrier est donc « activé » (`on`) uniquement un jour blanc ou rouge, et les déclencheurs de calendrier ne réagissent qu'aux jours qui coûtent cher. Un calendrier vide signifie qu'aucun jour blanc ou rouge n'est prévu sur l'horizon (ou que les données sont indisponibles).
+- Option « Afficher aussi les jours bleus » : **Paramètres > Appareils et services > Calendrier Tempo EDF > Configurer**. Elle est désactivée par défaut, pour ne rien changer aux automatisations déjà en place. Une fois activée, chaque jour bleu, officiel ou prévu, crée aussi un événement (`Jour bleu (officiel)`, `Jour bleu prévu (probabilité 90 %)`), le calendrier est « activé » aussi un jour bleu, et les automatisations déclenchées par le calendrier réagiront alors aussi les jours bleus. Le changement s'applique sans redémarrer Home Assistant.
 
 Les textes des événements suivent la langue de Home Assistant (français, sinon anglais).
 
@@ -169,7 +170,7 @@ entities:
 initial_view: dayGridMonth
 ```
 
-Vous pouvez aussi réagir au début d'un événement du calendrier (déclencheur **Calendrier**, événement « Début ») : il ne se produit que les jours blancs et rouges.
+Vous pouvez aussi réagir au début d'un événement du calendrier (déclencheur **Calendrier**, événement « Début ») : il ne se produit que les jours blancs et rouges (et aussi les jours bleus si l'option « Afficher aussi les jours bleus » est activée).
 
 ## Liens
 
@@ -183,7 +184,7 @@ Service gratuit et indépendant, sans garantie de disponibilité, non affilié �
 
 ## English
 
-Home Assistant custom integration for the French **EDF Tempo** electricity tariff, with **forecasts up to 15 days ahead**. It adds today's and tomorrow's official Tempo color, a **calendar of white and red days** (`calendar.calendrier_tempo`, official and forecast days clearly labelled, blue days left out so the calendar is `on` only on costly days), D+2 to D+5 forecast sensors, a **red days in the next 15 days** sensor (state = number of red days up to D+15, attribute `previsions` = one item per day with color, probabilities, `officielle` and `fiabilite`), the next red and white day, and the remaining red and white days of the season. Sensors for D+6 to D+15 exist but are disabled by default.
+Home Assistant custom integration for the French **EDF Tempo** electricity tariff, with **forecasts up to 15 days ahead**. It adds today's and tomorrow's official Tempo color, a **calendar of white and red days** (`calendar.calendrier_tempo`, official and forecast days clearly labelled, blue days left out by default so the calendar is `on` only on costly days; the *Also show blue days* option, under *Settings > Devices & services > Calendrier Tempo EDF > Configure*, adds them, and calendar-triggered automations then also fire on blue days), D+2 to D+5 forecast sensors, a **red days in the next 15 days** sensor (state = number of red days up to D+15, attribute `previsions` = one item per day with color, probabilities, `officielle` and `fiabilite`), the next red and white day, and the remaining red and white days of the season. Sensors for D+6 to D+15 exist but are disabled by default.
 
 Reliability (`fiabilite` attribute): `officielle` = color published by EDF, the only authoritative one; `fiable` = forecast up to D+5 (D+2 to D+5 is the range where the site measures its performance, the most reliable one); `indicative` = D+6 to D+15, a trend rather than a certainty. Success rates are published on the [methodology page](https://www.calendrier-tempo.fr/methodologie), not in this integration.
 

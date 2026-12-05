@@ -7,7 +7,7 @@ from typing import Final
 
 DOMAIN: Final = "calendrier_tempo"
 NAME: Final = "Calendrier Tempo EDF"
-VERSION: Final = "0.3.1"
+VERSION: Final = "0.3.2"
 
 SITE_URL: Final = "https://www.calendrier-tempo.fr/"
 API_BASE_URL: Final = "https://www.calendrier-tempo.fr/api"
@@ -19,6 +19,11 @@ ENDPOINT_PREDICTIONS: Final = "predictions"
 ENDPOINT_HISTORY: Final = "history?days=2"
 
 USER_AGENT: Final = f"ha-calendrier-tempo/{VERSION}"
+
+# Option (bouton « Configurer ») : les jours bleus créent aussi un événement dans le
+# calendrier. Désactivée par défaut, pour ne rien changer aux automatisations en place.
+CONF_JOURS_BLEUS: Final = "jours_bleus"
+DEFAULT_JOURS_BLEUS: Final = False
 
 # L'API met ses réponses en cache 2 minutes et la couleur ne change que
 # quelques fois par jour : 30 minutes suffisent largement.

@@ -1,8 +1,13 @@
-"""Calendrier Tempo EDF : un événement par jour blanc ou rouge de l'horizon.
+"""Calendrier Tempo EDF : un événement par jour blanc ou rouge de l'horizon (et bleu avec l'option).
 
-Les jours bleus (environ 300 par an, la couleur par défaut) ne créent pas
-d'événement : l'entité est « on » uniquement un jour blanc ou rouge, et les
+Par défaut, les jours bleus (environ 300 par an, la couleur par défaut) ne créent
+pas d'événement : l'entité est « on » uniquement un jour blanc ou rouge, et les
 déclencheurs de calendrier ne réagissent qu'aux jours qui comptent.
+
+Option « Afficher aussi les jours bleus » (0.3.2, désactivée par défaut) : chaque
+jour bleu, officiel ou prévu, crée aussi un événement, avec les mêmes règles et
+les mêmes textes que les autres couleurs. L'entité est alors « on » aussi un jour
+bleu et les déclencheurs de calendrier réagissent aussi ces jours-là.
 """
 
 from __future__ import annotations
@@ -14,11 +19,12 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN
+from .const import CONF_JOURS_BLEUS, DEFAULT_JOURS_BLEUS, DOMAIN
 from .coordinator import TempoConfigEntry, TempoCoordinator
 from .entity import TempoEntity
 from .parsing import (
     COLOR_BLANC,
+    COLOR_BLEU,
     COLOR_ROUGE,
     COLORS,
     FIABILITE_FIABLE,
@@ -29,6 +35,8 @@ from .parsing import (
 PARALLEL_UPDATES = 0
 
 EVENT_COLORS = (COLOR_BLANC, COLOR_ROUGE)
+# Option « Afficher aussi les jours bleus » activée.
+EVENT_COLORS_WITH_BLUE = (COLOR_BLEU, COLOR_BLANC, COLOR_ROUGE)
 # Avant J+2, la couleur sera bientôt publiée par EDF : la prévision n'est qu'un relais.
 FIRST_FORECAST_DAY = 2
 
@@ -91,7 +99,7 @@ def _format_temp(value: object, lang: str) -> str | None:
 
 
 def build_event(day: ForecastDay, lang: str = "fr") -> CalendarEvent:
-    """Événement journée entière pour un jour blanc ou rouge."""
+    """Événement journée entière pour un jour (blanc ou rouge, bleu avec l'option)."""
     texts = TEXTS.get(lang, TEXTS["en"])
     color_name = texts["colors"][day.color]
     names = {"color": color_name, "Color": color_name.capitalize()}
@@ -152,19 +160,22 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Crée l'entité calendrier."""
-    async_add_entities([TempoCalendar(entry.runtime_data)])
+    show_blue = bool(entry.options.get(CONF_JOURS_BLEUS, DEFAULT_JOURS_BLEUS))
+    async_add_entities([TempoCalendar(entry.runtime_data, show_blue)])
 
 
 class TempoCalendar(TempoEntity, CalendarEntity):
-    """Jours blancs et rouges, officiels puis prévus, sur tout l'horizon publié."""
+    """Jours blancs et rouges (et bleus avec l'option), officiels puis prévus, sur
+    tout l'horizon publié."""
 
     # Entité principale de l'appareil : elle porte le nom « Calendrier Tempo EDF ».
     _attr_name = None
     _attr_translation_key = "calendrier"
 
-    def __init__(self, coordinator: TempoCoordinator) -> None:
+    def __init__(self, coordinator: TempoCoordinator, show_blue: bool = False) -> None:
         super().__init__(coordinator, "calendrier")
         self.entity_id = f"calendar.{DOMAIN}"
+        self._event_colors = EVENT_COLORS_WITH_BLUE if show_blue else EVENT_COLORS
 
     def _lang(self) -> str:
         return "fr" if (self.hass.config.language or "").startswith("fr") else "en"
@@ -174,7 +185,7 @@ class TempoCalendar(TempoEntity, CalendarEntity):
         return [
             build_event(day, lang)
             for day in self.coordinator.data.days
-            if day.color in EVENT_COLORS
+            if day.color in self._event_colors
         ]
 
     @property

@@ -103,7 +103,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: TempoConfigEntry) -> boo
         _track_paris_time(hass, entry, coordinator.async_update_listeners, hour, 0)
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    # Option « Afficher aussi les jours bleus » modifiée : rechargement de l'entrée,
+    # le calendrier suit sans redémarrer Home Assistant.
+    entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     return True
+
+
+async def _async_options_updated(hass: HomeAssistant, entry: TempoConfigEntry) -> None:
+    """Recharge l'intégration après un changement d'options."""
+    await hass.config_entries.async_reload(entry.entry_id)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: TempoConfigEntry) -> bool:

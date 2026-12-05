@@ -1,13 +1,21 @@
-"""Assistant de configuration : aucun paramètre, une seule instance."""
+"""Assistant de configuration (aucun paramètre, une seule instance) et options."""
 
 from __future__ import annotations
 
 from typing import Any
 
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+import voluptuous as vol
+
+from homeassistant.config_entries import (
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    OptionsFlow,
+)
+from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from .const import DOMAIN, ENDPOINT_TODAY, NAME
+from .const import CONF_JOURS_BLEUS, DEFAULT_JOURS_BLEUS, DOMAIN, ENDPOINT_TODAY, NAME
 from .coordinator import TempoApiClient, TempoApiError
 
 
@@ -15,6 +23,12 @@ class TempoConfigFlow(ConfigFlow, domain=DOMAIN):
     """Ajout de l'intégration depuis l'interface."""
 
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> TempoOptionsFlow:
+        """Bouton « Configurer » de l'intégration."""
+        return TempoOptionsFlow()
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
@@ -34,3 +48,27 @@ class TempoConfigFlow(ConfigFlow, domain=DOMAIN):
                 return self.async_create_entry(title=NAME, data={})
 
         return self.async_show_form(step_id="user", errors=errors)
+
+
+class TempoOptionsFlow(OptionsFlow):
+    """Options : afficher aussi les jours bleus dans le calendrier."""
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Une seule case, désactivée par défaut."""
+        if user_input is not None:
+            # L'enregistrement déclenche le rechargement de l'entrée (__init__.py).
+            return self.async_create_entry(
+                data={CONF_JOURS_BLEUS: bool(user_input[CONF_JOURS_BLEUS])}
+            )
+
+        current = bool(
+            self.config_entry.options.get(CONF_JOURS_BLEUS, DEFAULT_JOURS_BLEUS)
+        )
+        return self.async_show_form(
+            step_id="init",
+            data_schema=vol.Schema(
+                {vol.Required(CONF_JOURS_BLEUS, default=current): bool}
+            ),
+        )
