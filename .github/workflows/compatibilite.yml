@@ -1,0 +1,72 @@
+name: Compatibilité
+
+# Rejoue chaque semaine les consignes de https://www.calendrier-tempo.fr/domotique dans les versions du jour
+# de Home Assistant, Domoticz, Gladys Assistant et Jeedom. Le jeudi suit la version mensuelle de Home Assistant
+# (premier mercredi du mois). Le résultat est publié sur la branche « compatibilite » (resultat.json), relue
+# chaque jour par le site, qui signale une panne ou un contrôle qui n'a pas tourné.
+on:
+  schedule:
+    - cron: "43 4 * * 4"
+  workflow_dispatch:
+  push:
+    paths:
+      - "outils/compatibilite/**"
+      - ".github/workflows/compatibilite.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compatibilite-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  essais:
+    name: Essais
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Installer uv
+        run: python -m pip install uv
+      - name: Essayer les consignes publiées
+        run: python outils/compatibilite/compatibilite.py --sortie resultat.json
+      - name: Garder le résultat
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: resultat
+          path: resultat.json
+          if-no-files-found: error
+
+  publication:
+    name: Publication du résultat
+    needs: essais
+    # Même après une panne : c'est justement ce résultat-là qu'il faut transmettre. Jamais depuis une autre branche.
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: resultat
+          path: ${{ runner.temp }}/resultat
+      - name: Remplacer le résultat précédent
+        env:
+          RESULTAT: ${{ runner.temp }}/resultat/resultat.json
+        run: |
+          python3 -m json.tool "$RESULTAT" > /dev/null
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan compatibilite
+          git rm -rfq .
+          cp "$RESULTAT" resultat.json
+          git add resultat.json
+          git commit -qm "Résultat du contrôle de compatibilité"
+          git push --force origin compatibilite
