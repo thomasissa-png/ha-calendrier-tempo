@@ -278,6 +278,10 @@ def essai_home_assistant(travail: Path, page: Page) -> list:
                 p.wait(25)
             except subprocess.TimeoutExpired:
                 p.kill()
+    if not etats:
+        erreurs = [l for l in (travail / "ha.log").read_text(errors="replace").splitlines() if "ERROR" in l]
+        return [(f"Home Assistant {version}", PANNE, "aucun état enregistré, le logiciel n'a pas démarré avec nos "
+                 f"consignes : {(erreurs or ['aucune erreur au journal'])[0][:200]}")]
     faux = [f"{k} = {etats.get(k)} (attendu {v})" for k, v in attendu.items() if etats.get(k) != v]
     faux += [f"{k} = {etats.get(k)}" for k in presents if etats.get(k) in (None, "unavailable", "unknown")]
     lignes = [(f"Home Assistant {version}", PANNE if faux else OK, "; ".join(faux) or
