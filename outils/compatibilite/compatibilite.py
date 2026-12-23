@@ -250,7 +250,7 @@ def essai_home_assistant(travail: Path, page: Page) -> list:
     config_ha(cfg, page)
     (travail / "lance.py").write_text(LANCE_HA)
     env = {**os.environ, "PATH": f"{venv}/bin:{os.environ['PATH']}"}
-    if Path(CERTIFICATS).exists():
+    if os.path.isfile(CERTIFICATS):
         env |= {"REQUESTS_CA_BUNDLE": CERTIFICATS, "SSL_CERT_FILE": CERTIFICATS}
     jour, demain, reste = api("today"), api("tomorrow"), api("remaining")
     attendu = {
@@ -355,7 +355,7 @@ def essai_domoticz(travail: Path, page: Page) -> list:
     def lancer():
         opts = ["--network", "host", "-e", "TZ=Europe/Paris", "-e", f"WWW_PORT={port}", "-e", "SSL_PORT=8192",
                 "-v", f"{donnees}:/opt/domoticz/userdata"]
-        if os.environ.get("HTTPS_PROXY") and Path(CERTIFICATS).exists():
+        if os.environ.get("HTTPS_PROXY") and os.path.isfile(CERTIFICATS):
             opts += ["-e", "HTTPS_PROXY", "-e", f"https_proxy={os.environ['HTTPS_PROXY']}",
                      "-v", f"{CERTIFICATS}:/etc/ssl/certs/ca-certificates.crt:ro"]
         sh("docker", "run", "-d", "--name", nom, *opts, ref)
@@ -373,6 +373,8 @@ def essai_domoticz(travail: Path, page: Page) -> list:
     try:
         lancer()
         sh("docker", "stop", "-t", "10", nom), sh("docker", "rm", nom)
+        # Le conteneur écrit en root : on rend sa base modifiable pour l'utilisateur courant.
+        sh("docker", "run", "--rm", "-v", f"{donnees}:/d", "--entrypoint", "chmod", ref, "-R", "a+rwX", "/d")
         with sqlite3.connect(donnees / "domoticz.db") as c:  # conteneur jetable : accès local sans mot de passe
             c.execute("delete from Preferences where Key = 'WebLocalNetworks'")
             c.execute("insert into Preferences (Key, nValue, sValue) values ('WebLocalNetworks', 0, '127.0.0.1')")
