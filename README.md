@@ -19,7 +19,17 @@ Une prévision pour demain, tant qu'EDF n'a pas annoncé la couleur, est marqué
 
 ## Installation
 
-### Avec HACS (recommandé)
+### Home Assistant 2026.11 ou plus récent : Marketplace (recommandé)
+
+Depuis la version 2026.11, HACS est devenu le **Marketplace**, intégré à Home Assistant : il n'y a rien à installer avant.
+
+1. Ouvrez **Paramètres > Marketplace** et recherchez **Calendrier Tempo EDF**. À la première utilisation, acceptez l'avertissement.
+2. Cliquez sur **Installer**, puis confirmez.
+3. Si la configuration ne s'ouvre pas d'elle-même : **Paramètres > Appareils et services > Ajouter une intégration**, cherchez **Calendrier Tempo EDF** et validez.
+
+Après une mise à jour de l'intégration, redémarrez Home Assistant.
+
+### Version plus ancienne (2025.3 à 2026.10) : HACS
 
 L'intégration est dans le catalogue par défaut de HACS :
 
@@ -27,16 +37,16 @@ L'intégration est dans le catalogue par défaut de HACS :
 2. Redémarrez Home Assistant.
 3. Allez dans **Paramètres > Appareils et services > Ajouter une intégration**, cherchez **Calendrier Tempo EDF** et validez.
 
-Le bouton « Ouvrir dans HACS » en haut de cette page ouvre directement la fiche de l'intégration.
+Le bouton en haut de cette page ouvre directement la fiche de l'intégration, dans le Marketplace ou dans HACS.
 
 #### Si l'intégration n'apparaît pas dans la recherche
 
 Ajoutez ce dépôt comme dépôt personnalisé, en solution de secours :
 
-1. Dans **HACS**, ouvrez le menu (trois points en haut à droite), puis **Dépôts personnalisés**.
+1. Dans le **Marketplace**, choisissez **Ajouter grâce à un lien** (une connexion à GitHub est demandée). Dans **HACS**, ouvrez le menu (trois points en haut à droite), puis **Dépôts personnalisés**.
 2. Collez l'adresse `https://github.com/thomasissa-png/ha-calendrier-tempo`.
 3. Choisissez le type **Intégration**, puis **Ajouter**.
-4. Puis recherchez **Calendrier Tempo EDF** et suivez les étapes 1 à 3 ci-dessus.
+4. Puis recherchez **Calendrier Tempo EDF** et suivez les étapes ci-dessus.
 
 ### Installation manuelle
 
@@ -188,7 +198,7 @@ Home Assistant custom integration for the French **EDF Tempo** electricity tarif
 
 Reliability (`fiabilite` attribute): `officielle` = color published by EDF, the only authoritative one; `fiable` = forecast up to D+5 (D+2 to D+5 is the range where the site measures its performance, the most reliable one); `indicative` = D+6 to D+15, a trend rather than a certainty. Success rates are published on the [methodology page](https://www.calendrier-tempo.fr/methodologie), not in this integration.
 
-Data comes from the free public API of [calendrier-tempo.fr](https://www.calendrier-tempo.fr/api-tempo) (no account, no key). Requires Home Assistant 2025.3 or later. Install through HACS as a custom repository (`https://github.com/thomasissa-png/ha-calendrier-tempo`, type *Integration*), or manually from the [archive](https://www.calendrier-tempo.fr/domotique/telecharger), restart Home Assistant, then add **Calendrier Tempo EDF** from *Settings > Devices & services*. Sensor states are `bleu` (blue), `blanc` (white) and `rouge` (red); calendar event texts follow the Home Assistant language (French or English). The Tempo day runs from 6:00 to 6:00 (peak hours 6:00 to 22:00): `couleur_actuelle` keeps the previous day's color until 6:00 and `periode` is `hp` or `hc`. Updates every 30 minutes, at 0:05 and at 11:35 (Paris time) after EDF announces tomorrow's color, with a single retry 5 minutes after a failure. Not affiliated with EDF or RTE.
+Data comes from the free public API of [calendrier-tempo.fr](https://www.calendrier-tempo.fr/api-tempo) (no account, no key). Requires Home Assistant 2025.3 or later. Install it from the built-in Marketplace (Home Assistant 2026.11 or later) or through HACS (older versions): search for **Calendrier Tempo EDF**. It can also be added as a custom repository (`https://github.com/thomasissa-png/ha-calendrier-tempo`, type *Integration*), or manually from the [archive](https://www.calendrier-tempo.fr/domotique/telecharger), restart Home Assistant, then add **Calendrier Tempo EDF** from *Settings > Devices & services*. Sensor states are `bleu` (blue), `blanc` (white) and `rouge` (red); calendar event texts follow the Home Assistant language (French or English). The Tempo day runs from 6:00 to 6:00 (peak hours 6:00 to 22:00): `couleur_actuelle` keeps the previous day's color until 6:00 and `periode` is `hp` or `hc`. Updates every 30 minutes, at 0:05 and at 11:35 (Paris time) after EDF announces tomorrow's color, with a single retry 5 minutes after a failure. Not affiliated with EDF or RTE.
 
 ## Licence
 
