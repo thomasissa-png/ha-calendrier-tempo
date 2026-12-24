@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "termine_le": "2026-12-24T11:59:04Z",
+  "etat": "OK",
+  "lignes": [
+    {
+      "bloc": "Catalogues",
+      "nom": "Catalogue Gladys",
+      "etat": "OK",
+      "detail": "version 0.3.0, comme chez nous"
+    },
+    {
+      "bloc": "Catalogues",
+      "nom": "Catalogue Home Assistant",
+      "etat": "OK",
+      "detail": "version 0.3.2, comme chez nous"
+    },
+    {
+      "bloc": "API publique",
+      "nom": "API /today",
+      "etat": "OK",
+      "detail": "tous les champs lus par nos configurations sont là"
+    },
+    {
+      "bloc": "API publique",
+      "nom": "API /tomorrow",
+      "etat": "OK",
+      "detail": "tous les champs lus par nos configurations sont là"
+    },
+    {
+      "bloc": "API publique",
+      "nom": "API /remaining",
+      "etat": "OK",
+      "detail": "tous les champs lus par nos configurations sont là"
+    },
+    {
+      "bloc": "API publique",
+      "nom": "API /history?days=2",
+      "etat": "OK",
+      "detail": "tous les champs lus par nos configurations sont là"
+    },
+    {
+      "bloc": "API publique",
+      "nom": "API /predictions",
+      "etat": "OK",
+      "detail": "tous les champs lus par nos configurations sont là"
+    },
+    {
+      "bloc": "API publique",
+      "nom": "Loxone, ordre des champs",
+      "etat": "OK",
+      "detail": "ordre attendu par les modèles"
+    },
+    {
+      "bloc": "Home Assistant",
+      "nom": "Home Assistant 2026.12.3",
+      "etat": "OK",
+      "detail": "composant, capteurs YAML et automatisations : 14 valeurs justes"
+    },
+    {
+      "bloc": "Home Assistant",
+      "nom": "Home Assistant, menus",
+      "etat": "OK",
+      "detail": "8 libellés cités sur la page, tous présents"
+    },
+    {
+      "bloc": "Domoticz",
+      "nom": "Domoticz 2026.4",
+      "etat": "OK",
+      "detail": "script exécuté : BLEU, BLEU, 0.1654 €/kWh"
+    },
+    {
+      "bloc": "Domoticz",
+      "nom": "Domoticz, menus",
+      "etat": "OK",
+      "detail": "6 libellés cités sur la page, tous présents"
+    },
+    {
+      "bloc": "Gladys Assistant",
+      "nom": "Gladys Assistant 5.3.8, menus",
+      "etat": "OK",
+      "detail": "8 libellés cités sur la page, tous présents"
+    },
+    {
+      "bloc": "Jeedom",
+      "nom": "Jeedom 4.6.2, fonctions du scénario",
+      "etat": "OK",
+      "detail": "les 6 fonctions utilisées sont inchangées (scénario non lancé)"
+    }
+  ]
+}
